@@ -1,0 +1,18 @@
+services:
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - 6379:6379
+    networks:
+      - infra-network
+    volumes:
+      - ./data:/data
+      - ./conf/redis.conf:/usr/local/conf/redis.conf
+    restart: always
+    command: redis-server /usr/local/conf/redis.conf
+
+networks:
+  infra-network:
+    driver: bridge
+    external: true
