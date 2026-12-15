@@ -1,6 +1,6 @@
 services:
   redis:
-    image: redis:latest
+    image: redis:7.2
     container_name: redis
     ports:
       - 6379:6379
@@ -8,9 +8,17 @@ services:
       - infra-network
     volumes:
       - ./data:/data
-      - ./conf/redis.conf:/usr/local/conf/redis.conf
-    restart: always
-    command: redis-server /usr/local/conf/redis.conf
+      - ./conf/redis.conf:/usr/local/conf/redis.conf:ro
+    # 개발용이라 docker stop redis로 멈춰 둔 상태가 PC나 WSL을 다시 시작한 뒤에도 유지되게 한다.
+    restart: unless-stopped
+    # README의 rcli가 컨테이너 안에서 비밀번호를 읽게 한다. 호스트 셸이 .env를 따로 해석하면 compose와 값이 어긋날 수 있다.
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    # 비밀번호를 공개 저장소의 redis.conf에 넣지 않으려고 .env 값을 명령 인자로 넘긴다. 비어 있으면 requirepass ""가 되어 인증 없이 뜬다.
+    command: >
+      redis-server /usr/local/conf/redis.conf
+      --requirepass "${REDIS_PASSWORD:-}"
+      --maxmemory "${REDIS_MAXMEMORY:-0}"
 
 networks:
   infra-network:
